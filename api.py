@@ -189,3 +189,48 @@ async def get_chunks(file_id: str):
     except Exception as e:
         show_toast(f"获取记录失败: {e}", False)
     return None
+
+
+# 設定モジュール API
+async def get_dict(key: str, default_value: str = "") -> str:
+    try:
+        response = requests.get(BACKEND_URL + "dicts/" + key)
+        if response.status_code != 200:
+            show_toast(f"请求失败，状态码: {response.status_code}", False)
+            return default_value
+
+        try:
+            result = response.json()
+        except ValueError as e:
+            show_toast(f"解析响应 JSON 失败: {e}", False)
+            return default_value
+
+        if result.get("code") == 200:
+            data = result["data"]
+            if data is None or data["value"] is None or data["value"].strip() == "":
+                return default_value
+            return data["value"]
+
+    except Exception as e:
+        show_toast(f"请求 {key} 失败: {e}", False)
+    return default_value
+
+
+async def batch_upsert_dicts(items: list[dict]) -> bool:
+    try:
+        response = requests.post(BACKEND_URL + "dicts/batch-upsert", json=items)
+        if response.status_code != 200:
+            show_toast(f"请求失败，状态码: {response.status_code}", False)
+            return False
+
+        try:
+            result = response.json()
+        except ValueError as e:
+            show_toast(f"解析响应 JSON 失败: {e}", False)
+            return False
+
+        if result.get("code") == 200:
+            return True
+    except Exception as e:
+        show_toast(f"设置失败: {e}", False)
+    return False
