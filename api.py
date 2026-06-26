@@ -191,6 +191,27 @@ async def get_chunks(file_id: str):
     return None
 
 
+# ユーザーモジュール API
+async def get_users():
+    try:
+        response = requests.get(BACKEND_URL + "users/")
+        if response.status_code != 200:
+            show_toast(f"请求失败，状态码: {response.status_code}", False)
+            return []
+
+        try:
+            result = response.json()
+        except ValueError as e:
+            show_toast(f"解析响应 JSON 失败: {e}", False)
+            return []
+
+        if result.get("code") == 200:
+            return result["data"]
+    except Exception as e:
+        show_toast(f"获取用户列表失败: {e}", False)
+    return []
+
+
 # 設定モジュール API
 async def get_dict(key: str, default_value: str = "") -> str:
     try:
