@@ -194,7 +194,7 @@ async def get_chunks(file_id: str):
 # ユーザーモジュール API
 async def get_users():
     try:
-        response = requests.get(BACKEND_URL + "users/")
+        response = requests.get(BACKEND_URL + "user/")
         if response.status_code != 200:
             show_toast(f"请求失败，状态码: {response.status_code}", False)
             return []
