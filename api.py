@@ -194,7 +194,7 @@ async def get_chunks(file_id: str):
 # ユーザーモジュール API
 async def get_users():
     try:
-        response = requests.get(BACKEND_URL + "users/")
+        response = requests.get(BACKEND_URL + "user/")
         if response.status_code != 200:
             show_toast(f"请求失败，状态码: {response.status_code}", False)
             return []
@@ -235,6 +235,35 @@ async def get_dict(key: str, default_value: str = "") -> str:
     except Exception as e:
         show_toast(f"请求 {key} 失败: {e}", False)
     return default_value
+
+
+# 大模型会話モジュール API
+async def chat(user_id: str, message: str, collection_id: str = None):
+    try:
+        import logging
+        logging.info(f"用户ID: {user_id}, collection_id:{collection_id},消息: {message}")
+        data = {
+            "user_id": user_id,
+            "collection_id": collection_id,
+            "message": message,
+        }
+        headers = {"Content-Type": "application/json"}
+        response = requests.post(BACKEND_URL + "chat/", json=data, headers=headers)
+        if response.status_code != 200:
+            show_toast(f"请求失败，状态码: {response.status_code}", False)
+            return None
+
+        try:
+            result = response.json()
+        except ValueError as e:
+            show_toast(f"解析响应 JSON 失败: {e}", False)
+            return None
+
+        if result.get("code") == 200:
+            return result["data"]
+    except Exception as e:
+        show_toast(f"聊天失败: {e}", False)
+    return None
 
 
 async def batch_upsert_dicts(items: list[dict]) -> bool:
